@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Calculator Hub | Calqulate.net</title>
+    <style>
+        /* --- MODERN CSS VARIABLES --- */
+        :root {
+            --primary: #007bff; /* Trustworthy Blue */
+            --primary-dark: #0056b3;
+            --accent: #00d2d3; /* Medical/Clean Teal */
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-hover: 0 10px 15px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* --- HEADER SECTION --- */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 3rem 1rem;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 10px auto 0;
+        }
+
+        /* --- SEARCH & FILTER BAR --- */
+        .controls-container {
+            max-width: 1200px;
+            margin: -30px auto 20px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .controls-box {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        input#searchBar {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input#searchBar:focus {
+            border-color: var(--primary);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #f1f2f6;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- GRID LAYOUT --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* --- CALCULATOR CARD DESIGN --- */
+        .calc-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 5px solid var(--primary); /* Default border */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .calc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            background: #f1f8ff;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .card-meta {
+            font-size: 0.8rem;
+            color: #b2bec3;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .card-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: var(--bg-color);
+            color: var(--primary);
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            border: 1px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .card-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- COLOR CODING CLUSTERS --- */
+        .cluster-cardio { border-color: #e84118; } /* Red for Heart */
+        .cluster-meta { border-color: #fbc531; } /* Yellow for Energy */
+        .cluster-preg { border-color: #e056fd; } /* Purple for Mom/Baby */
+        .cluster-renal { border-color: #00a8ff; } /* Blue for Medical */
+        .cluster-bio { border-color: #4cd137; } /* Green for Lifestyle */
+
+        /* --- DEV NOTES SECTION --- */
+        .dev-notes {
+            max-width: 800px;
+            margin: 50px auto;
+            background: #fff3cd;
+            padding: 30px;
+            border-radius: var(--radius);
+            border-left: 5px solid #ffc107;
+        }
+        .dev-notes h3 { margin-top: 0; }
+        
+        /* Mobile Tweak */
+        @media (max-width: 768px) {
+            .controls-box { flex-direction: column; align-items: stretch; }
+            .filter-buttons { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>Smart Health Calculators</h1>
+        <p>25+ Advanced Tools for Clinical, Fitness, and Lifestyle Optimization</p>
+    </header>
+
+    <!-- Controls (Search & Filter) -->
+    <div class="controls-container">
+        <div class="controls-box">
+            <div class="filter-buttons" id="filterContainer">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="cardio">Cardio</button>
+                <button class="filter-btn" data-filter="meta">Fitness</button>
+                <button class="filter-btn" data-filter="preg">Pregnancy</button>
+                <button class="filter-btn" data-filter="renal">Medical</button>
+                <button class="filter-btn" data-filter="bio">Biohacking</button>
+            </div>
+            <div class="search-wrapper">
+                <input type="text" id="searchBar" placeholder="Search calculators (e.g. TDEE, Heart Risk)...">
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic Grid -->
+    <main class="grid-container" id="calculatorGrid">
+        <!-- Cards will be injected here by JavaScript -->
+    </main>
+
+    <!-- Developer/SEO Strategy Notes -->
+    <section class="dev-notes">
+        <h3>🚀 Strategy Notes for High-Authority Ranking</h3>
+        <p><strong>1. Interlinking (The Hub & Spoke):</strong> Ensure every calculator above links to at least one related tool in its description. (e.g., The <em>TDEE Calculator</em> result page must link to the <em>Fat Intake Calculator</em>).</p>
+        <p><strong>2. Disclaimers:</strong> For the "Renal" and "Pregnancy" clusters, always include a <code>&lt;div class="medical-disclaimer"&gt;</code> text saying "For educational purposes only. Consult a doctor." Google rewards this transparency.</p>
+        <p><strong>3. Regional Targeting:</strong> Use the <strong>Asian BMI</strong> logic (Cutoff >23 vs >25) to capture huge traffic from Singapore & India.</p>
+    </section>
+
+    <script>
+        // --- DATA SOURCE (The 25 Calculators) ---
+        const calculators = [
+            // CLUSTER 1: Cardio
+            { name: "Mean Arterial Pressure (MAP)", cluster: "cardio", icon: "❤️", desc: "Critical for assessing organ perfusion.", link: "/map-calculator" },
+            { name: "Framingham Risk Score", cluster: "cardio", icon: "📊", desc: "Predict your 10-year heart attack risk.", link: "/framingham-score" },
+            { name: "Pulse Pressure", cluster: "cardio", icon: "🩺", desc: "Analyze arterial stiffness.", link: "/pulse-pressure" },
+            { name: "ASCVD Risk Estimator", cluster: "cardio", icon: "📉", desc: "ACC/AHA standard for heart disease risk.", link: "/ascvd-risk" },
+            { name: "Qrisk3 (UK/UAE)", cluster: "cardio", icon: "🇬🇧", desc: "NHS-standard cardiovascular risk algorithm.", link: "/qrisk3-calculator" },
+
+            // CLUSTER 2: Metabolism
+            { name: "TDEE Calculator", cluster: "meta", icon: "🔥", desc: "Total Daily Energy Expenditure for precise dieting.", link: "/tde-calculator" },
+            { name: "Macro Calculator (IIFYM)", cluster: "meta", icon: "🥑", desc: "Flexible dieting macro split.", link: "/macro-calculator" },
+            { name: "One Rep Max (1RM)", cluster: "meta", icon: "🏋️", desc: "Safe strength estimation for lifting.", link: "/1rm-calculator" },
+            { name: "VO2 Max Estimate", cluster: "meta", icon: "🏃", desc: "Aerobic capacity based on performance.", link: "/vo2-max" },
+            { name: "Wilks Score", cluster: "meta", icon: "🥇", desc: "Compare strength across body weights.", link: "/wilks-score" },
+
+            // CLUSTER 3: Pregnancy
+            { name: "Pediatric Dosage", cluster: "preg", icon: "💊", desc: "Safe medicine dosing by exact weight.", link: "/pediatric-dosage" },
+            { name: "Ovulation Tracker", cluster: "preg", icon: "📅", desc: "Identify fertile windows accurately.", link: "/ovulation-calculator" },
+            { name: "Pregnancy Due Date", cluster: "preg", icon: "👶", desc: "Estimate delivery from LMP or conception.", link: "/due-date" },
+            { name: "Child Growth Percentile", cluster: "preg", icon: "📏", desc: "Track height/weight against WHO data.", link: "/child-growth" },
+            { name: "Gestational Age", cluster: "preg", icon: "🤰", desc: "Clinical pregnancy tracking for nurses.", link: "/gestational-age" },
+
+            // CLUSTER 4: Clinical/Renal
+            { name: "GFR Calculator", cluster: "renal", icon: "🧪", desc: "Kidney function (Glomerular Filtration Rate).", link: "/gfr-calculator" },
+            { name: "Anion Gap", cluster: "renal", icon: "⚡", desc: "Diagnose metabolic acidosis.", link: "/anion-gap" },
+            { name: "Calcium Correction", cluster: "renal", icon: "🦴", desc: "Adjust calcium levels for low albumin.", link: "/calcium-correction" },
+            { name: "MELD Score", cluster: "renal", icon: "liver", desc: "End-Stage Liver Disease severity model.", link: "/meld-score" },
+            { name: "CHA2DS2-VASc Score", cluster: "renal", icon: "🧠", desc: "Stroke risk assessment in atrial fibrillation.", link: "/stroke-risk" },
+
+            // CLUSTER 5: Biohacking
+            { name: "Biological Age", cluster: "bio", icon: "🧬", desc: "Are you aging faster than your years?", link: "/bio-age" },
+            { name: "Sleep Cycle Optimizer", cluster: "bio", icon: "💤", desc: "Wake up refreshed using REM cycles.", link: "/sleep-cycle" },
+            { name: "Asian BMI", cluster: "bio", icon: "🌏", desc: "Adjusted BMI risk for Asian populations.", link: "/asian-bmi" },
+            { name: "Water Intake", cluster: "bio", icon: "💧", desc: "Hydration goals based on weight & activity.", link: "/water-intake" },
+            { name: "Caffeine Half-Life", cluster: "bio", icon: "☕", desc: "When to stop coffee for better sleep.", link: "/caffeine-calculator" },
+        ];
+
+        // --- RENDER LOGIC ---
+        const grid = document.getElementById('calculatorGrid');
+        const searchInput = document.getElementById('searchBar');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        function renderCalculators(data) {
+            grid.innerHTML = "";
+            
+            if(data.length === 0) {
+                grid.innerHTML = "<p style='grid-column: 1/-1; text-align:center;'>No calculators found.</p>";
+                return;
+            }
+
+            data.forEach(calc => {
+                const card = document.createElement('article');
+                card.className = `calc-card cluster-${calc.cluster}`;
+                
+                // Get display name for cluster
+                let clusterName = "";
+                if(calc.cluster === 'cardio') clusterName = "Cardiovascular Health";
+                if(calc.cluster === 'meta') clusterName = "Fitness & Metabolism";
+                if(calc.cluster === 'preg') clusterName = "Pregnancy & Pediatric";
+                if(calc.cluster === 'renal') clusterName = "Clinical & Renal";
+                if(calc.cluster === 'bio') clusterName = "Biohacking";
+
+                card.innerHTML = `
+                    <div>
+                        <div class="card-meta">${clusterName}</div>
+                        <div class="card-header">
+                            <div class="card-icon">${calc.icon}</div>
+                            <h2 class="card-title">${calc.name}</h2>
+                        </div>
+                        <p class="card-desc">${calc.desc}</p>
+                    </div>
+                    <a href="${calc.link}" class="card-btn">Use Calculator &rarr;</a>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- FILTER & SEARCH EVENTS ---
+        
+        // Initial Render
+        renderCalculators(calculators);
+
+        // Filter Logic
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all
+                filterBtns.forEach(b => b.classList.remove('active'));
+                // Add active to clicked
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+                if (filter === 'all') {
+                    renderCalculators(calculators);
+                } else {
+                    const filtered = calculators.filter(c => c.cluster === filter);
+                    renderCalculators(filtered);
+                }
+            });
+        });
+
+        // Search Logic
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const searched = calculators.filter(c => 
+                c.name.toLowerCase().includes(term) || 
+                c.desc.toLowerCase().includes(term)
+            );
+            renderCalculators(searched);
+        });
+
+    </script>
+</body>
+</html>
